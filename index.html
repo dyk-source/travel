@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>미야코지마 여행 가이드 — 宮古島</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+  <!-- ===== TOP BAR ===== -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span>🌏 한국어</span>
+      <span>₩ KRW</span>
+      <a href="#">앱 다운로드</a>
+      <a href="#" class="topbar-login">로그인 / 회원가입</a>
+    </div>
+  </div>
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-logo">
+        <span class="logo-icon">🌊</span>
+        <span class="logo-text">宮古島 <small>미야코지마</small></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#about">소개</a></li>
+        <li><a href="#flight">항공 노선</a></li>
+        <li><a href="#attractions">매력</a></li>
+        <li><a href="#hotels">숙소</a></li>
+        <li><a href="#restaurants">추천 식당</a></li>
+        <li><a href="#weather">날씨</a></li>
+        <li><a href="#tips">여행 팁</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="btn-outline-sm">즐겨찾기</button>
+        <button class="btn-primary-sm">예약 시작</button>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="메뉴">&#9776;</button>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">✈ 인천 직항 2시간 30분 · 일본 오키나와현</p>
+      <h1>미야코지마<em>宮古島</em></h1>
+      <p class="hero-sub">세상에서 가장 투명한 바다 <strong>미야코 블루</strong>가 기다리는 남국의 낙원</p>
+
+      <!-- Trip.com 스타일 검색 박스 -->
+      <div class="search-box">
+        <div class="search-tabs">
+          <button class="stab active" data-tab="hotel">🏨 숙소</button>
+          <button class="stab" data-tab="flight">✈️ 항공권</button>
+          <button class="stab" data-tab="tour">🎡 투어&amp;티켓</button>
+          <button class="stab" data-tab="car">🚗 렌터카</button>
+        </div>
+        <div class="search-form">
+          <div class="sf-field sf-dest">
+            <label>여행지</label>
+            <input type="text" value="미야코지마 (宮古島), 일본" readonly />
+          </div>
+          <div class="sf-divider"></div>
+          <div class="sf-field sf-date">
+            <label>체크인</label>
+            <input type="text" id="checkin" placeholder="날짜 선택" />
+          </div>
+          <div class="sf-divider"></div>
+          <div class="sf-field sf-date">
+            <label>체크아웃</label>
+            <input type="text" id="checkout" placeholder="날짜 선택" />
+          </div>
+          <div class="sf-divider"></div>
+          <div class="sf-field sf-guests">
+            <label>인원</label>
+            <input type="text" value="성인 2명" readonly />
+          </div>
+          <button class="sf-btn">🔍 검색</button>
+        </div>
+      </div>
+    </div>
+    <!-- 인기 태그 -->
+    <div class="hero-tags">
+      <span class="htag">🏖️ 요나하 마에하마 비치</span>
+      <span class="htag">🤿 스노클링</span>
+      <span class="htag">🥭 미야코 망고</span>
+      <span class="htag">🛣️ 이라부 대교</span>
+      <span class="htag">🍜 미야코 소바</span>
+    </div>
+
+    <!-- 실시간 날씨 위젯 -->
+    <div class="hero-weather" id="heroWeather">
+      <!-- 서울·인천 -->
+      <div class="hw-city">
+        <div class="hw-left">
+          <div class="hw-flag">🇰🇷</div>
+          <div class="hw-loc-name">서울 · 인천</div>
+        </div>
+        <div class="hw-main" id="hw-main-icn">
+          <span class="hw-wicon" id="hw-icon-icn">⏳</span>
+          <span class="hw-temp" id="hw-temp-icn">--°C</span>
+        </div>
+        <div class="hw-cond" id="hw-cond-icn">날씨 불러오는 중…</div>
+        <div class="hw-details">
+          <span id="hw-hum-icn">💧 --%</span>
+          <span id="hw-wind-icn">💨 -- km/h</span>
+          <span id="hw-feel-icn">체감 --°</span>
+        </div>
+      </div>
+
+      <!-- 가운데 구분 -->
+      <div class="hw-sep">
+        <div class="hw-plane-anim">✈</div>
+        <div class="hw-dist-label">1,800 km</div>
+        <div class="hw-time-label">2시간 30분</div>
+      </div>
+
+      <!-- 미야코지마 -->
+      <div class="hw-city hw-city-right">
+        <div class="hw-left hw-right-align">
+          <div class="hw-flag">🇯🇵</div>
+          <div class="hw-loc-name">미야코지마</div>
+        </div>
+        <div class="hw-main" id="hw-main-mmy">
+          <span class="hw-wicon" id="hw-icon-mmy">⏳</span>
+          <span class="hw-temp" id="hw-temp-mmy">--°C</span>
+        </div>
+        <div class="hw-cond" id="hw-cond-mmy">날씨 불러오는 중…</div>
+        <div class="hw-details">
+          <span id="hw-hum-mmy">💧 --%</span>
+          <span id="hw-wind-mmy">💨 -- km/h</span>
+          <span id="hw-feel-mmy">체감 --°</span>
+        </div>
+      </div>
+
+      <!-- 갱신 시각 -->
+      <div class="hw-updated" id="hwUpdated"></div>
+    </div>
+  </section>
+
+  <!-- ===== QUICK SERVICES ===== -->
+  <section class="services-bar">
+    <div class="container">
+      <div class="services-grid">
+        <a href="#flight" class="svc-item">
+          <div class="svc-icon">✈️</div>
+          <span>항공권</span>
+        </a>
+        <a href="#restaurants" class="svc-item">
+          <div class="svc-icon">🍜</div>
+          <span>맛집</span>
+        </a>
+        <a href="#attractions" class="svc-item">
+          <div class="svc-icon">🏖️</div>
+          <span>관광지</span>
+        </a>
+        <a href="#tips" class="svc-item">
+          <div class="svc-icon">🚗</div>
+          <span>렌터카</span>
+        </a>
+        <a href="#attractions" class="svc-item">
+          <div class="svc-icon">🤿</div>
+          <span>액티비티</span>
+        </a>
+        <a href="#weather" class="svc-item">
+          <div class="svc-icon">☀️</div>
+          <span>날씨</span>
+        </a>
+        <a href="#restaurants" class="svc-item">
+          <div class="svc-icon">🥭</div>
+          <span>먹거리</span>
+        </a>
+        <a href="#tips" class="svc-item">
+          <div class="svc-icon">💡</div>
+          <span>여행 팁</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section id="about" class="section">
+    <div class="container">
+      <div class="section-hd">
+        <h2 class="section-title">미야코지마 소개</h2>
+        <a href="#attractions" class="more-link">매력 보기 →</a>
+      </div>
+      <div class="about-layout">
+        <div class="about-text reveal">
+          <div class="about-badge">🌊 미야코 블루</div>
+          <h3>일본에서 가장 아름다운 바다</h3>
+          <p>
+            오키나와 본섬에서 남서쪽으로 약 <strong>300km</strong> 떨어진 미야코지마는 산호초가 융기하여 만들어진 섬으로,
+            산과 강이 없어 진흙이 바다로 흘러들지 않습니다. 덕분에 전 세계에서 손꼽히는 투명도의
+            <strong>에메랄드빛 바다</strong>를 자랑합니다.
+          </p>
+          <p>인천국제공항에서 직항으로 단 2시간 30분이면 도달할 수 있는 가장 가까운 남국의 낙원입니다.</p>
+          <a href="#flight" class="btn-primary mt-16">항공편 알아보기 →</a>
+        </div>
+        <div class="stat-cards reveal delay-1">
+          <div class="stat-card-trip">
+            <div class="sct-icon">✈️</div>
+            <div class="sct-value">2.5<span>h</span></div>
+            <div class="sct-label">인천 직항</div>
+          </div>
+          <div class="stat-card-trip">
+            <div class="sct-icon">🌡️</div>
+            <div class="sct-value">24<span>°C</span></div>
+            <div class="sct-label">연평균 기온</div>
+          </div>
+          <div class="stat-card-trip">
+            <div class="sct-icon">🌊</div>
+            <div class="sct-value">300<span>km</span></div>
+            <div class="sct-label">오키나와에서</div>
+          </div>
+          <div class="stat-card-trip">
+            <div class="sct-icon">☀️</div>
+            <div class="sct-value">12<span>개월</span></div>
+            <div class="sct-label">여행 가능 시즌</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FLIGHT ROUTE ===== -->
+  <section id="flight" class="section section-gray">
+    <div class="container">
+      <div class="section-hd">
+        <h2 class="section-title">항공 노선 안내</h2>
+        <a href="#tips" class="more-link">여행 팁 보기 →</a>
+      </div>
+      <div class="flight-layout reveal">
+        <div class="map-container" id="flightMap"></div>
+        <div class="flight-panel">
+          <div class="fp-route">
+            <div class="fp-airport">
+              <div class="fp-dot fp-dot-orange"></div>
+              <div>
+                <strong>ICN</strong>
+                <span>인천국제공항</span>
+                <small>대한민국 · 서울</small>
+              </div>
+            </div>
+            <div class="fp-line">
+              <span class="fp-duration">✈ 2시간 30분</span>
+              <div class="fp-bar"></div>
+              <span class="fp-type">직항</span>
+            </div>
+            <div class="fp-airport">
+              <div class="fp-dot fp-dot-blue"></div>
+              <div>
+                <strong>MMY</strong>
+                <span>미야코지마 공항</span>
+                <small>일본 · 오키나와현</small>
+              </div>
+            </div>
+          </div>
+          <div class="fp-info-grid">
+            <div class="fp-info-item">
+              <span class="fpi-label">비행 시간</span>
+              <span class="fpi-val">약 2시간 30분</span>
+            </div>
+            <div class="fp-info-item">
+              <span class="fpi-label">비행 거리</span>
+              <span class="fpi-val">약 1,800km</span>
+            </div>
+            <div class="fp-info-item">
+              <span class="fpi-label">운항 방식</span>
+              <span class="fpi-val">직항 운항</span>
+            </div>
+            <div class="fp-info-item">
+              <span class="fpi-label">출발 공항</span>
+              <span class="fpi-val">인천 T1·T2</span>
+            </div>
+          </div>
+          <div class="fp-tip">
+            💡 <strong>예약 팁:</strong> 성수기(7~8월)는 2~3개월 전 예약을 권장합니다. 비수기(11~3월)는 할인 항공권을 자주 구할 수 있습니다.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ATTRACTIONS ===== -->
+  <section id="attractions" class="section">
+    <div class="container">
+      <div class="section-hd">
+        <h2 class="section-title">인기 관광지 &amp; 액티비티</h2>
+        <a href="#about" class="more-link">더보기 →</a>
+      </div>
+      <div class="cards-grid-4 reveal">
+
+        <div class="trip-card">
+          <div class="tc-img" style="background:linear-gradient(145deg,#0077b6,#00b4d8)">
+            <span>🌊</span>
+            <div class="tc-badge">BEST</div>
+          </div>
+          <div class="tc-body">
+            <div class="tc-rating">
+              <span class="stars">★★★★★</span>
+              <span class="rating-num">4.9</span>
+              <span class="review-cnt">(2,841)</span>
+            </div>
+            <h4>미야코 블루 · 스노클링</h4>
+            <p>세계 최고 투명도의 바다에서 즐기는 산호초 스노클링 투어</p>
+            <div class="tc-footer">
+              <div class="tc-price"><small>1인</small> <strong>₩65,000~</strong></div>
+              <a href="#" class="tc-btn">예약</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="trip-card">
+          <div class="tc-img" style="background:linear-gradient(145deg,#f9ca24,#e67e22)">
+            <span>🏖️</span>
+            <div class="tc-badge tc-badge-hot">HOT</div>
+          </div>
+          <div class="tc-body">
+            <div class="tc-rating">
+              <span class="stars">★★★★★</span>
+              <span class="rating-num">4.8</span>
+              <span class="review-cnt">(1,523)</span>
+            </div>
+            <h4>요나하 마에하마 비치</h4>
+            <p>일본 동양 최고의 해변으로 꼽히는 새하얀 모래 해변</p>
+            <div class="tc-footer">
+              <div class="tc-price"><small>무료 입장</small></div>
+              <a href="#" class="tc-btn">안내</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="trip-card">
+          <div class="tc-img" style="background:linear-gradient(145deg,#2ecc71,#1abc9c)">
+            <span>🛣️</span>
+          </div>
+          <div class="tc-body">
+            <div class="tc-rating">
+              <span class="stars">★★★★☆</span>
+              <span class="rating-num">4.7</span>
+              <span class="review-cnt">(987)</span>
+            </div>
+            <h4>이라부 대교 드라이브</h4>
+            <p>일본 최장 무료 다리 위에서 에메랄드빛 바다를 달리는 드라이브</p>
+            <div class="tc-footer">
+              <div class="tc-price"><small>렌터카</small> <strong>₩40,000~</strong></div>
+              <a href="#" class="tc-btn">예약</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="trip-card">
+          <div class="tc-img" style="background:linear-gradient(145deg,#8e44ad,#9b59b6)">
+            <span>🦀</span>
+          </div>
+          <div class="tc-body">
+            <div class="tc-rating">
+              <span class="stars">★★★★★</span>
+              <span class="rating-num">4.8</span>
+              <span class="review-cnt">(654)</span>
+            </div>
+            <h4>히가시헨나 곶</h4>
+            <p>절벽 끝에서 바라보는 태평양과 오키나와해의 절경</p>
+            <div class="tc-footer">
+              <div class="tc-price"><small>무료 입장</small></div>
+              <a href="#" class="tc-btn">안내</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HOTELS ===== -->
+  <section id="hotels" class="section section-gray">
+    <div class="container">
+      <div class="section-hd">
+        <h2 class="section-title">추천 숙소</h2>
+        <span class="section-sub">여행 스타일에 맞는 미야코지마 숙소 가이드</span>
+        <a href="#tips" class="more-link">여행 팁 보기 →</a>
+      </div>
+
+      <!-- 구역 안내 배너 -->
+      <div class="hotel-intro reveal">
+        <div class="hi-icon">🗺️</div>
+        <p>미야코지마는 <strong>렌터카 유무와 여행 목적</strong>에 따라 숙소 위치를 3개 구역으로 나눠 선택하는 것이 좋습니다.
+        이동 편의성이면 <strong>히라라 시내</strong>, 호캉스 중심이면 <strong>시기라 리조트</strong>, 프라이빗 휴식이면 <strong>이라부섬</strong>을 추천합니다.</p>
+      </div>
+
+      <!-- 구역 탭 -->
+      <div class="area-tabs" id="areaTabs">
+        <button class="atab active" data-area="hirara">🏙️ 히라라 시내</button>
+        <button class="atab" data-area="shigira">🌴 시기라 리조트</button>
+        <button class="atab" data-area="irabu">🏝️ 이라부섬</button>
+      </div>
+
+      <!-- 히라라 시내 -->
+      <div class="area-panel active" id="area-hirara">
+        <div class="area-meta">
+          <div class="am-box">
+            <span class="am-icon">🚶</span>
+            <div>
+              <strong>뚜벅이 여행 최적</strong>
+              <span>식당·마트·이자카야가 도보 거리에 밀집</span>
+            </div>
+          </div>
+          <div class="am-box">
+            <span class="am-icon">🍜</span>
+            <div>
+              <strong>맛집 접근성 최고</strong>
+              <span>돈키호테, 대형마트, 편의점 바로 이용 가능</span>
+            </div>
+          </div>
+          <div class="am-box">
+            <span class="am-icon">👫</span>
+            <div>
+              <strong>추천 대상</strong>
+              <span>렌터카 없는 여행자 · 맛집 탐방 중심 여행객</span>
+            </div>
+          </div>
+        </div>
+        <div class="hotel-cards">
+          <div class="hotel-card">
+            <div class="hc-thumb" style="background:linear-gradient(145deg,#1677FF,#69b1ff)">
+              <span>🏨</span>
+              <div class="hc-badge">가성비</div>
+            </div>
+            <div class="hc-body">
+              <div class="hc-tag-row">
+                <span class="hc-tag">시티호텔</span>
+                <span class="hc-tag hc-tag-blue">오션뷰</span>
+              </div>
+              <div class="tc-rating">
+                <span class="stars">★★★★☆</span>
+                <span class="rating-num">4.4</span>
+                <span class="review-cnt">(1,203)</span>
+              </div>
+              <h4>Hotel Locus<small>호텔 로커스</small></h4>
+              <p>히라라 시내와 가까운 오션뷰 호텔. 가성비가 뛰어나고 편의시설 접근성이 좋아 뚜벅이 여행객에게 인기입니다.</p>
+              <div class="hc-footer">
+                <div class="hc-price">1박 <strong>₩80,000~</strong></div>
+                <div class="hc-loc">📍 히라라 북서부</div>
+                <a href="#" class="tc-btn">예약</a>
+              </div>
+            </div>
+          </div>
+          <div class="hotel-card">
+            <div class="hc-thumb" style="background:linear-gradient(145deg,#722ed1,#b37feb)">
+              <span>🛁</span>
+              <div class="hc-badge hc-badge-new">신축</div>
+            </div>
+            <div class="hc-body">
+              <div class="hc-tag-row">
+                <span class="hc-tag">비즈니스호텔</span>
+                <span class="hc-tag hc-tag-blue">대욕장</span>
+              </div>
+              <div class="tc-rating">
+                <span class="stars">★★★★★</span>
+                <span class="rating-num">4.7</span>
+                <span class="review-cnt">(876)</span>
+              </div>
+              <h4>Tabino Hotel Lit Miyakojima<small>타비노호텔 릿 미야코지마</small></h4>
+              <p>2021년 신축 호텔로 깔끔한 시설과 넓은 대욕장이 특징. 히라라 시내 중심에 위치해 접근성이 탁월합니다.</p>
+              <div class="hc-footer">
+                <div class="hc-price">1박 <strong>₩95,000~</strong></div>
+                <div class="hc-loc">📍 히라라 중심</div>
+                <a href="#" class="tc-btn">예약</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 시기라 리조트 -->
+      <div class="area-panel" id="area-shigira">
+        <div class="area-meta">
+          <div class="am-box">
+            <span class="am-icon">⛳</span>
+            <div>
+              <strong>프라이빗 리조트 타운</strong>
+              <span>골프장·온천·레스토랑이 단지 내 완비</span>
+            </div>
+          </div>
+          <div class="am-box">
+            <span class="am-icon">👨‍👩‍👧</span>
+            <div>
+              <strong>가족·커플 최적</strong>
+              <span>아이 동반 가족, 호캉스 커플에게 강력 추천</span>
+            </div>
+          </div>
+          <div class="am-box">
+            <span class="am-icon">🌊</span>
+            <div>
+              <strong>추천 대상</strong>
+              <span>최고급 풀빌라 · 아이 동반 가족 · 호캉스 커플</span>
+            </div>
+          </div>
+        </div>
+        <div class="hotel-cards">
+          <div class="hotel-card">
+            <div class="hc-thumb" style="background:linear-gradient(145deg,#d4380d,#ff7a45)">
+              <span>👑</span>
+              <div class="hc-badge">럭셔리</div>
+            </div>
+            <div class="hc-body">
+              <div class="hc-tag-row">
+                <span class="hc-tag">5성 리조트</span>
+                <span class="hc-tag hc-tag-gold">프리미엄</span>
+              </div>
+              <div class="tc-rating">
+                <span class="stars">★★★★★</span>
+                <span class="rating-num">4.9</span>
+                <span class="review-cnt">(2,541)</span>
+              </div>
+              <h4>Shigira Bayside Suite Allamanda<small>시기라 베이사이드 스위트 알라만다</small></h4>
+              <p>미야코지마 럭셔리 리조트의 대표격. 전 객실 오션뷰 스위트룸과 프라이빗 비치를 보유한 최고급 리조트입니다.</p>
+              <div class="hc-footer">
+                <div class="hc-price">1박 <strong>₩380,000~</strong></div>
+                <div class="hc-loc">📍 시기라 리조트 단지</div>
+                <a href="#" class="tc-btn">예약</a>
+              </div>
+            </div>
+          </div>
+          <div class="hotel-card">
+            <div class="hc-thumb" style="background:linear-gradient(145deg,#096dd9,#40a9ff)">
+              <span>⚓</span>
+            </div>
+            <div class="hc-body">
+              <div class="hc-tag-row">
+                <span class="hc-tag">리조트호텔</span>
+                <span class="hc-tag hc-tag-blue">마리나뷰</span>
+              </div>
+              <div class="tc-rating">
+                <span class="stars">★★★★☆</span>
+                <span class="rating-num">4.6</span>
+                <span class="review-cnt">(1,128)</span>
+              </div>
+              <h4>Hotel Breezbay Marina<small>호텔 브리즈베이 마리나</small></h4>
+              <p>마리나 뷰를 즐길 수 있는 리조트 호텔. 가족 단위 투숙객에게 인기가 높으며 단지 내 시설을 자유롭게 이용할 수 있습니다.</p>
+              <div class="hc-footer">
+                <div class="hc-price">1박 <strong>₩180,000~</strong></div>
+                <div class="hc-loc">📍 시기라 리조트 단지</div>
+                <a href="#" class="tc-btn">예약</a>
+              </div>
+            </div>
+          </div>
+          <div class="hotel-card">
+            <div class="hc-thumb" style="background:linear-gradient(145deg,#389e0d,#73d13d)">
+              <span>🌿</span>
+            </div>
+            <div class="hc-body">
+              <div class="hc-tag-row">
+                <span class="hc-tag">독채 빌라</span>
+                <span class="hc-tag hc-tag-green">자연 친화</span>
+              </div>
+              <div class="tc-rating">
+                <span class="stars">★★★★★</span>
+                <span class="rating-num">4.8</span>
+                <span class="review-cnt">(634)</span>
+              </div>
+              <h4>Allamanda Imgya Coral Village<small>알라만다 임갸 코럴 빌리지</small></h4>
+              <p>자연 친화적인 독채형 코티지 숙소. 코럴 빌리지 특유의 아기자기한 분위기와 조용한 환경이 매력입니다.</p>
+              <div class="hc-footer">
+                <div class="hc-price">1박 <strong>₩220,000~</strong></div>
+                <div class="hc-loc">📍 임갸 만 인근</div>
+                <a href="#" class="tc-btn">예약</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 이라부섬 -->
+      <div class="area-panel" id="area-irabu">
+        <div class="area-meta">
+          <div class="am-box">
+            <span class="am-icon">🌉</span>
+            <div>
+              <strong>이라부 대교로 연결</strong>
+              <span>본섬에서 차로 10분, 조용하고 한적한 환경</span>
+            </div>
+          </div>
+          <div class="am-box">
+            <span class="am-icon">💍</span>
+            <div>
+              <strong>신혼 여행지 1위</strong>
+              <span>프라이빗 풀빌라와 럭셔리 오션뷰 리조트</span>
+            </div>
+          </div>
+          <div class="am-box">
+            <span class="am-icon">🌅</span>
+            <div>
+              <strong>추천 대상</strong>
+              <span>프라이빗 휴식 원하는 여행자 · 신혼부부</span>
+            </div>
+          </div>
+        </div>
+        <div class="hotel-cards">
+          <div class="hotel-card">
+            <div class="hc-thumb" style="background:linear-gradient(145deg,#531dab,#9254de)">
+              <span>🌅</span>
+              <div class="hc-badge">최고급</div>
+            </div>
+            <div class="hc-body">
+              <div class="hc-tag-row">
+                <span class="hc-tag">럭셔리 컬렉션</span>
+                <span class="hc-tag hc-tag-gold">오션뷰</span>
+              </div>
+              <div class="tc-rating">
+                <span class="stars">★★★★★</span>
+                <span class="rating-num">4.9</span>
+                <span class="review-cnt">(1,876)</span>
+              </div>
+              <h4>IRAPH SUI, a Luxury Collection Hotel<small>이라프 수이 럭셔리 컬렉션 호텔</small></h4>
+              <p>이라부섬 절벽 위에 자리한 최고급 럭셔리 호텔. 객실마다 환상적인 오션뷰와 인피니티 풀이 제공됩니다.</p>
+              <div class="hc-footer">
+                <div class="hc-price">1박 <strong>₩650,000~</strong></div>
+                <div class="hc-loc">📍 이라부섬 서부</div>
+                <a href="#" class="tc-btn">예약</a>
+              </div>
+            </div>
+          </div>
+          <div class="hotel-card">
+            <div class="hc-thumb" style="background:linear-gradient(145deg,#0050b3,#1677FF)">
+              <span>🏊</span>
+              <div class="hc-badge hc-badge-new">풀빌라</div>
+            </div>
+            <div class="hc-body">
+              <div class="hc-tag-row">
+                <span class="hc-tag">독립 빌라</span>
+                <span class="hc-tag hc-tag-blue">프라이빗 풀</span>
+              </div>
+              <div class="tc-rating">
+                <span class="stars">★★★★★</span>
+                <span class="rating-num">4.8</span>
+                <span class="review-cnt">(742)</span>
+              </div>
+              <h4>Seawood Hotel<small>씨우드 호텔</small></h4>
+              <p>각 객실에 프라이빗 풀이 딸린 독립된 빌라형 숙소. 신혼부부와 커플에게 최적화된 로맨틱한 환경을 제공합니다.</p>
+              <div class="hc-footer">
+                <div class="hc-price">1박 <strong>₩420,000~</strong></div>
+                <div class="hc-loc">📍 이라부섬 동부</div>
+                <a href="#" class="tc-btn">예약</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 예약 팁 -->
+      <div class="hotel-tip-bar reveal">
+        <span class="htb-icon">💡</span>
+        <div class="htb-text">
+          <strong>예약 팁</strong>
+          숙소의 정확한 위치와 주변 편의시설은 <strong>트립어드바이저</strong> 또는 <strong>자란넷</strong> 미야코지마 지도에서 확인하세요.
+          성수기(7–8월)는 3개월 전 조기 예약이 필수입니다.
+        </div>
+        <a href="#" class="htb-btn">숙소 지도 보기 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RESTAURANTS ===== -->
+  <section id="restaurants" class="section section-gray">
+    <div class="container">
+      <div class="section-hd">
+        <h2 class="section-title">추천 레스토랑</h2>
+        <span class="section-sub">현지인이 사랑하는 미야코지마 맛집 6선</span>
+        <a href="#" class="more-link">더보기 →</a>
+      </div>
+      <div class="cards-grid-3">
+
+        <div class="trip-card reveal">
+          <div class="tc-img" style="background:linear-gradient(145deg,#f9ca24,#f0932b)">
+            <span>🍜</span>
+            <div class="tc-badge">인기 1위</div>
+          </div>
+          <div class="tc-body">
+            <div class="tc-tag-row">
+              <span class="tc-tag">소바</span>
+              <span class="tc-tag tc-tag-green">영업중</span>
+            </div>
+            <div class="tc-rating">
+              <span class="stars">★★★★★</span>
+              <span class="rating-num">4.9</span>
+              <span class="review-cnt">(3,218)</span>
+            </div>
+            <h4>古謝そば屋 <small>고자 소바야</small></h4>
+            <p>창업 60년 미야코 소바의 성지. 진한 육수에 쫄깃한 면발이 일품.</p>
+            <div class="tc-footer">
+              <div class="tc-price">💰 700–1,000엔</div>
+              <div class="tc-loc">📍 히라라 시내</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="trip-card reveal delay-1">
+          <div class="tc-img" style="background:linear-gradient(145deg,#6c5ce7,#a29bfe)">
+            <span>🥩</span>
+          </div>
+          <div class="tc-body">
+            <div class="tc-tag-row">
+              <span class="tc-tag">이자카야</span>
+              <span class="tc-tag tc-tag-green">영업중</span>
+            </div>
+            <div class="tc-rating">
+              <span class="stars">★★★★★</span>
+              <span class="rating-num">4.8</span>
+              <span class="review-cnt">(1,456)</span>
+            </div>
+            <h4>居酒屋 じんじん <small>이자카야 진진</small></h4>
+            <p>미야코 소고기 숯불구이와 신선한 해산물. 분위기 있는 저녁 식사.</p>
+            <div class="tc-footer">
+              <div class="tc-price">💰 3,000–5,000엔</div>
+              <div class="tc-loc">📍 히라라 시내</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="trip-card reveal delay-2">
+          <div class="tc-img" style="background:linear-gradient(145deg,#00b894,#55efc4)">
+            <span>🥭</span>
+            <div class="tc-badge">계절한정</div>
+          </div>
+          <div class="tc-body">
+            <div class="tc-tag-row">
+              <span class="tc-tag">카페·디저트</span>
+            </div>
+            <div class="tc-rating">
+              <span class="stars">★★★★☆</span>
+              <span class="rating-num">4.7</span>
+              <span class="review-cnt">(892)</span>
+            </div>
+            <h4>島の駅みやこ <small>시마노에키</small></h4>
+            <p>직송 망고 디저트와 현지 식재료 뷔페. 기념품 쇼핑도 함께.</p>
+            <div class="tc-footer">
+              <div class="tc-price">💰 500–2,000엔</div>
+              <div class="tc-loc">📍 히라라 중심가</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="trip-card reveal">
+          <div class="tc-img" style="background:linear-gradient(145deg,#00cec9,#81ecec)">
+            <span>🌊</span>
+            <div class="tc-badge tc-badge-hot">뷰 맛집</div>
+          </div>
+          <div class="tc-body">
+            <div class="tc-tag-row">
+              <span class="tc-tag">오션뷰 카페</span>
+              <span class="tc-tag tc-tag-green">영업중</span>
+            </div>
+            <div class="tc-rating">
+              <span class="stars">★★★★★</span>
+              <span class="rating-num">4.9</span>
+              <span class="review-cnt">(2,107)</span>
+            </div>
+            <h4>Café Pani Pani <small>카페 파니파니</small></h4>
+            <p>요나하 마에하마 해변 앞 오션뷰. 타코라이스와 열대 스무디.</p>
+            <div class="tc-footer">
+              <div class="tc-price">💰 1,000–2,000엔</div>
+              <div class="tc-loc">📍 마에하마 비치</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="trip-card reveal delay-1">
+          <div class="tc-img" style="background:linear-gradient(145deg,#fd79a8,#e84393)">
+            <span>🍱</span>
+          </div>
+          <div class="tc-body">
+            <div class="tc-tag-row">
+              <span class="tc-tag">향토요리·정식</span>
+            </div>
+            <div class="tc-rating">
+              <span class="stars">★★★★☆</span>
+              <span class="rating-num">4.6</span>
+              <span class="review-cnt">(743)</span>
+            </div>
+            <h4>あさひ食堂 <small>아사히 쇼쿠도</small></h4>
+            <p>현지인 단골 가성비 정식집. 고야 찬푸루·미야코 두부찜.</p>
+            <div class="tc-footer">
+              <div class="tc-price">💰 600–1,200엔</div>
+              <div class="tc-loc">📍 히라라 시내</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="trip-card reveal delay-2">
+          <div class="tc-img" style="background:linear-gradient(145deg,#e17055,#fdcb6e)">
+            <span>🦞</span>
+            <div class="tc-badge">프리미엄</div>
+          </div>
+          <div class="tc-body">
+            <div class="tc-tag-row">
+              <span class="tc-tag">해산물·스테이크</span>
+            </div>
+            <div class="tc-rating">
+              <span class="stars">★★★★★</span>
+              <span class="rating-num">4.8</span>
+              <span class="review-cnt">(521)</span>
+            </div>
+            <h4>レストラン 海邦 <small>레스토랑 카이호</small></h4>
+            <p>참치회·미야코 소고기 스테이크 코스. 특별한 날 저녁 추천.</p>
+            <div class="tc-footer">
+              <div class="tc-price">💰 5,000–10,000엔</div>
+              <div class="tc-loc">📍 히라라 항구</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WEATHER ===== -->
+  <section id="weather" class="section">
+    <div class="container">
+      <div class="section-hd">
+        <h2 class="section-title">날씨 &amp; 여행 시즌</h2>
+        <span class="section-sub">연중 아열대 기후 — 언제든 떠날 수 있습니다</span>
+      </div>
+      <div class="weather-banner reveal">
+        <div class="wb-icon">🌴</div>
+        <div class="wb-text">
+          <strong>미야코지마 연평균 기온 24°C</strong>
+          <span>아열대 기후로 1년 내내 따뜻합니다. 한겨울에도 15°C 이상을 유지해 가볍게 여행을 즐길 수 있습니다.</span>
+        </div>
+      </div>
+      <div class="month-grid reveal delay-1">
+        <div class="month-card">
+          <div class="mc-months">1–2월</div>
+          <div class="mc-temp">15–20°C</div>
+          <div class="mc-icon">🍃</div>
+          <div class="mc-label">선선·쾌적</div>
+          <div class="mc-tag mc-mild">비수기</div>
+        </div>
+        <div class="month-card">
+          <div class="mc-months">3–5월</div>
+          <div class="mc-temp">20–26°C</div>
+          <div class="mc-icon">🌸</div>
+          <div class="mc-label">봄·온화</div>
+          <div class="mc-tag mc-good">추천</div>
+        </div>
+        <div class="month-card mc-peak">
+          <div class="mc-months">6–8월</div>
+          <div class="mc-temp">28–32°C</div>
+          <div class="mc-icon">☀️</div>
+          <div class="mc-label">성수기·해수욕</div>
+          <div class="mc-tag mc-hot">성수기</div>
+        </div>
+        <div class="month-card mc-peak">
+          <div class="mc-months">9–10월</div>
+          <div class="mc-temp">25–30°C</div>
+          <div class="mc-icon">🌊</div>
+          <div class="mc-label">스노클링 최적</div>
+          <div class="mc-tag mc-good">추천</div>
+        </div>
+        <div class="month-card">
+          <div class="mc-months">11–12월</div>
+          <div class="mc-temp">17–22°C</div>
+          <div class="mc-icon">🍂</div>
+          <div class="mc-label">가을·산책</div>
+          <div class="mc-tag mc-mild">비수기</div>
+        </div>
+      </div>
+      <div class="weather-notes reveal delay-2">
+        <div class="wn-item">
+          <span class="wn-icon">⚠️</span>
+          <div><strong>태풍 주의 (7–9월):</strong> 태풍 시즌으로 여행 보험 가입 및 항공편 변경 정책 확인을 권장합니다.</div>
+        </div>
+        <div class="wn-item">
+          <span class="wn-icon">☀️</span>
+          <div><strong>자외선 차단:</strong> 연중 자외선이 강합니다. SPF 50+ 선크림과 모자를 꼭 챙기세요.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TIPS ===== -->
+  <section id="tips" class="section section-gray">
+    <div class="container">
+      <div class="section-hd">
+        <h2 class="section-title">여행 팁</h2>
+        <span class="section-sub">미야코지마를 200% 즐기는 방법</span>
+      </div>
+      <div class="tips-grid-4">
+        <div class="tip-card reveal">
+          <div class="tip-icon-wrap" style="background:#EBF3FF">🚗</div>
+          <h4>렌터카 필수</h4>
+          <p>대중교통이 거의 없어 렌터카가 필수입니다. 섬 끝에서 끝까지 45분 거리의 아담한 섬으로 하루에 여러 명소를 둘러볼 수 있습니다.</p>
+          <div class="tip-link"><a href="#">렌터카 예약 →</a></div>
+        </div>
+        <div class="tip-card reveal delay-1">
+          <div class="tip-icon-wrap" style="background:#FFF3E0">✈️</div>
+          <h4>인천 직항 이용</h4>
+          <p>인천국제공항에서 미야코지마 직항편 운항 중 (약 2시간 30분). 경유 없이 편리하게 접근 가능합니다.</p>
+          <div class="tip-link"><a href="#flight">항공편 정보 →</a></div>
+        </div>
+        <div class="tip-card reveal delay-2">
+          <div class="tip-icon-wrap" style="background:#F0FFF4">🧴</div>
+          <h4>자외선 차단 필수</h4>
+          <p>미야코지마의 자외선 지수는 매우 높습니다. SPF 50+ 선크림, 선글라스, 모자를 꼭 준비해 피부를 보호하세요.</p>
+          <div class="tip-link"><a href="#">준비물 체크리스트 →</a></div>
+        </div>
+        <div class="tip-card reveal delay-3">
+          <div class="tip-icon-wrap" style="background:#FFF0F0">🐚</div>
+          <h4>산호초 보호 에티켓</h4>
+          <p>미야코 블루를 지키기 위해 산호초에 발을 딛거나 만지지 마세요. 친환경 선크림 사용과 쓰레기 없는 여행을 실천해 주세요.</p>
+          <div class="tip-link"><a href="#">환경 가이드 →</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="footer-main">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-logo">🌊 宮古島 <span>미야코지마</span></div>
+            <p>에메랄드빛 낙원 미야코지마를 가장 알차게 여행하는 방법을 안내합니다.</p>
+            <div class="footer-social">
+              <a href="#">📘</a>
+              <a href="#">📸</a>
+              <a href="#">🐦</a>
+              <a href="#">▶️</a>
+            </div>
+          </div>
+          <div class="footer-col">
+            <h5>여행 정보</h5>
+            <ul>
+              <li><a href="#about">미야코지마 소개</a></li>
+              <li><a href="#attractions">관광지 안내</a></li>
+              <li><a href="#weather">날씨 정보</a></li>
+              <li><a href="#tips">여행 팁</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h5>교통·숙박</h5>
+            <ul>
+              <li><a href="#flight">항공 노선</a></li>
+              <li><a href="#tips">렌터카 안내</a></li>
+              <li><a href="#">호텔 추천</a></li>
+              <li><a href="#">리조트 안내</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h5>먹거리</h5>
+            <ul>
+              <li><a href="#restaurants">추천 식당</a></li>
+              <li><a href="#restaurants">미야코 소바</a></li>
+              <li><a href="#restaurants">해산물 요리</a></li>
+              <li><a href="#restaurants">망고 디저트</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <span>© 2026 Miyakojima Travel Guide. All rights reserved.</span>
+        <div class="footer-bottom-links">
+          <a href="#">이용약관</a>
+          <a href="#">개인정보처리방침</a>
+          <a href="#">사이트맵</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <a href="#hero" class="back-to-top" id="backToTop">↑</a>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
